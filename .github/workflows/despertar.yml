@@ -1,0 +1,18 @@
+# Mantiene despierto el GLPI de Render (plan gratis): consulta la página de estado, que no inicia sesión ni cambia nada.
+name: Mantener despierto el GLPI
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consultar status.php
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS -m 90 https://glpi-caja-trujillo.onrender.com/status.php | head -2; then exit 0; fi
+            sleep 20
+          done
+          exit 1
